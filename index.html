@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Emoji Koro">
+<title>Emoji Koro</title>
+<style>
+:root{color-scheme:dark;--t:env(safe-area-inset-top,0px);--r:env(safe-area-inset-right,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#111;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+body{display:grid;place-items:center;padding:calc(12px + var(--t)) calc(12px + var(--r)) calc(12px + var(--b)) calc(12px + var(--l));transition:background .18s ease}
+#stage{width:100%;height:100%;display:grid;grid-template-rows:1fr auto;place-items:center;cursor:pointer}
+#content{display:grid;place-items:center;align-content:center;gap:1.5vmin;width:100%;height:100%}
+#emoji{font-size:min(58vw,58vh);line-height:1;filter:drop-shadow(0 .04em .06em rgba(0,0,0,.25));transition:transform .1s ease}
+#emoji.pop{transform:scale(1.08)}
+#label{font-size:clamp(26px,5.2vmin,66px);font-weight:800;letter-spacing:.06em;text-transform:uppercase;text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.35)}
+#hint{position:fixed;inset:auto 0 calc(90px + var(--b)) 0;text-align:center;font-size:clamp(16px,2.5vmin,26px);opacity:.75;pointer-events:none}
+#controls{display:flex;gap:10px;align-items:center;justify-content:center;padding-bottom:max(2px,var(--b));z-index:5}
+button{appearance:none;border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.28);color:#fff;padding:10px 14px;border-radius:999px;font:inherit;font-weight:650;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+button:active{transform:scale(.97)} .hidden{display:none!important}
+@media(orientation:landscape){#emoji{font-size:min(44vw,62vh)}#label{font-size:clamp(24px,5vmin,58px)}}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="Rastgele duygu emojisi">
+<section id="content"><div id="emoji" aria-live="polite">🎭</div><div id="label">Emoji Koro</div></section>
+<div id="hint">Başlamak için ekrana dokun</div>
+<nav id="controls"><button id="toggleLabel" type="button">Yazıyı gizle</button><button id="fullscreen" type="button">Tam ekran</button></nav>
+</main>
+<script>
+const emotions=[
+{emoji:"😀",label:"Neşeli",bg:"#F59E0B"},{emoji:"😂",label:"Kahkahalı",bg:"#F97316"},
+{emoji:"😍",label:"Romantik",bg:"#EC4899"},{emoji:"😎",label:"Havalı",bg:"#0EA5E9"},
+{emoji:"🤪",label:"Çılgın",bg:"#8B5CF6"},{emoji:"😢",label:"Üzgün",bg:"#2563EB"},
+{emoji:"😭",label:"Dramatik",bg:"#1D4ED8"},{emoji:"😡",label:"Kızgın",bg:"#DC2626"},
+{emoji:"😱",label:"Korkmuş",bg:"#6D28D9"},{emoji:"😲",label:"Şaşkın",bg:"#0891B2"},
+{emoji:"🥺",label:"Çekingen",bg:"#7C3AED"},{emoji:"😴",label:"Uykulu",bg:"#334155"},
+{emoji:"😏",label:"Alaycı",bg:"#059669"}];
+const emojiEl=document.getElementById("emoji"),labelEl=document.getElementById("label"),hintEl=document.getElementById("hint");
+const toggleLabelBtn=document.getElementById("toggleLabel"),fullscreenBtn=document.getElementById("fullscreen");
+let last=-1,started=false;
+function nextEmotion(){let i;do{i=Math.floor(Math.random()*emotions.length)}while(emotions.length>1&&i===last);last=i;
+const x=emotions[i];emojiEl.textContent=x.emoji;labelEl.textContent=x.label;document.body.style.background=x.bg;
+emojiEl.classList.remove("pop");void emojiEl.offsetWidth;emojiEl.classList.add("pop");setTimeout(()=>emojiEl.classList.remove("pop"),110);
+if(!started){hintEl.classList.add("hidden");started=true}}
+document.getElementById("stage").addEventListener("pointerup",e=>{if(e.target.closest("button"))return;nextEmotion()});
+document.addEventListener("keydown",e=>{if([" ","Enter","ArrowRight","ArrowDown"].includes(e.key)){e.preventDefault();nextEmotion()}});
+toggleLabelBtn.addEventListener("click",()=>{const h=labelEl.classList.toggle("hidden");toggleLabelBtn.textContent=h?"Yazıyı göster":"Yazıyı gizle"});
+fullscreenBtn.addEventListener("click",async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}
+catch(_){alert("iPad’de Safari’den Paylaş → Ana Ekrana Ekle seçeneğini kullan.")}});
+</script>
+</body>
+</html>
